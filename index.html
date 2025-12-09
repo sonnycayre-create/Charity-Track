@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charity Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #faf9f7;
+            --bg-secondary: #ffffff;
+            --bg-accent: #f0ede6;
+            --text-primary: #2c2416;
+            --text-secondary: #6b5d4f;
+            --text-muted: #9a8c7a;
+            --accent-primary: #2d7a4c;
+            --accent-secondary: #4a9d68;
+            --accent-light: #e8f5ed;
+            --income-color: #2d7a4c;
+            --donation-color: #b86e3a;
+            --border-color: #e5dfd5;
+            --shadow: rgba(44, 36, 22, 0.08);
+            --shadow-hover: rgba(44, 36, 22, 0.12);
+            --danger-color: #c53030;
+            --warning-color: #d97706;
+        }
+
+        .dark {
+            --bg-primary: #1a1612;
+            --bg-secondary: #231f1a;
+            --bg-accent: #2d2721;
+            --text-primary: #f5f1ea;
+            --text-secondary: #c4b8a8;
+            --text-muted: #8a7d6d;
+            --accent-primary: #4a9d68;
+            --accent-secondary: #5fb07c;
+            --accent-light: #2a3d32;
+            --income-color: #5fb07c;
+            --donation-color: #d89464;
+            --border-color: #3d352c;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --shadow-hover: rgba(0, 0, 0, 0.4);
+            --danger-color: #fc8181;
+            --warning-color: #fbbf24;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:hover {
+            color: var(--accent-primary);
+        }
+
+        .tab-button.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            padding: 2.5rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px var(--shadow);
+            animation: scaleIn 0.6s ease-out 0.1s backwards;
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .balance-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .balance-amount {
+            color: white;
+            font-size: 3.5rem;
+            font-weight: 700;
+            font-family: 'DM Mono', monospace;
+            letter-spacing: -0.02em;
+        }
+
+        .balance-note {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .action-section {
+            margin-bottom: 3rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .log-button {
+            flex: 1;
+            padding: 1.25rem 2rem;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .log-button:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow-hover);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .transaction-item {
+            background: var(--bg-secondary);
+            padding: 1.25rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .transaction-item:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .transaction-item.not-clickable {
+            cursor: default;
+        }
+
+        .transaction-item.not-clickable:hover {
+            border-color: var(--border-color);
+            box-shadow: none;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-type {
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .transaction-type.income { color: var(--income-color); }
+        .transaction-type.donation { color: var(--donation-color); }
+
+        .transaction-date {
+            color: var(--text-muted);
+            font-size: 0.8125rem;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .transaction-description {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .transaction-amount {
+            text-align: right;
+        }
+
+        .amount-primary {
+            font-size: 1.25rem;
+            font-weight: 600;
+            font-family: 'DM Mono', monospace;
+            color: var(--text-primary);
+        }
+
+        .amount-secondary {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            margin-top: 0.125rem;
+        }
+
+        .recurring-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: var(--accent-light);
+            color: var(--accent-primary);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .radio-option {
+            flex: 1;
+            position: relative;
+        }
+
+        .radio-option input[type="radio"],
+        .radio-option input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .radio-label {
+            display: block;
+            padding: 1rem;
+            background: var(--bg-accent);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option input:checked + .radio-label {
+            background: var(--accent-light);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .radio-label:hover {
+            border-color: var(--accent-secondary);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-accent);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: var(--bg-secondary);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-accent);
+            color: var(--text-secondary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-secondary);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .settings-btn {
+            display: none;
+        }
+
+        .autocomplete-wrapper {
+            position: relative;
+        }
+
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .autocomplete-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            color: var(--text-primary);
+        }
+
+        .autocomplete-item:hover {
+            background: var(--accent-light);
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            font-family: 'DM Mono', monospace;
+            color: var(--text-primary);
+        }
+
+        .stat-subvalue {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .undo-banner {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 8px 24px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            z-index: 1001;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .google-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: white;
+            color: #444;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .google-btn:hover {
+            background: #f8f8f8;
+            border-color: #888;
+        }
+
+        .google-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        @media (max-width: 640px) {
+            h1 { font-size: 2rem; }
+            .balance-amount { font-size: 2.5rem; }
+            .transaction-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            .transaction-amount { text-align: left; }
+            .settings-btn {
+                top: 1rem;
+                right: 1rem;
+                width: 44px;
+                height: 44px;
+            }
+            .nav-tabs { overflow-x: auto; }
+            .action-section { flex-direction: column; }
+            .undo-banner {
+                left: 1rem;
+                right: 1rem;
+                transform: none;
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="settings-btn" id="settingsBtn" title="Settings">⚙️</button>
+
+    <div class="container">
+        <header>
+            <h1>Charity Tracker</h1>
+            <p class="subtitle" id="subtitle">Track your giving commitment</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="tab-button active" data-tab="overview">Overview</button>
+            <button class="tab-button" data-tab="summary">Summary</button>
+            <button class="tab-button" data-tab="settings">Settings</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="overview-tab">
+            <div class="balance-card">
+                <div class="balance-label">Charity Balance</div>
+                <div class="balance-amount" id="balanceAmount">$0.00</div>
+                <div class="balance-note" id="balanceNote">Set your goal to get started</div>
+            </div>
+
+            <div class="action-section">
+                <button class="log-button" id="logTransactionBtn">+ Log Transaction</button>
+                <button class="log-button" id="logRecurringBtn">🔄 Add Recurring</button>
+            </div>
+
+            <div class="history-section">
+                <h2 class="section-title">Transaction History</h2>
+                <div class="transaction-list" id="transactionList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <p>No transactions yet. Start by logging your first transaction!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Tab -->
+        <div class="tab-content" id="summary-tab">
+            <div class="form-group">
+                <label class="form-label">Date Range</label>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <input type="date" id="summaryStartDate" class="form-input" style="flex: 1; min-width: 150px;">
+                    <input type="date" id="summaryEndDate" class="form-input" style="flex: 1; min-width: 150px;">
+                    <button class="btn btn-primary" id="updateSummaryBtn" style="flex: 0;">Update</button>
+                </div>
+            </div>
+
+            <div class="summary-stats" id="summaryStats"></div>
+
+            <div id="summaryDetails"></div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="tab-content" id="settings-tab">
+            <div style="background: var(--bg-secondary); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 2rem;">
+                <h2 class="section-title">Profile</h2>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div>
+                        <div style="color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Name</div>
+                        <div style="font-size: 1.125rem; color: var(--text-primary);" id="profileName">Not signed in</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Email</div>
+                        <div style="font-size: 1.125rem; color: var(--text-primary);" id="profileEmail">Not signed in</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: var(--bg-secondary); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 2rem;">
+                <h2 class="section-title">Charity Percentage Goal</h2>
+                <form id="settingsTabForm">
+                    <div class="form-group">
+                        <label class="form-label" for="charityPercentageTab">Charity Percentage Goal</label>
+                        <input type="number" id="charityPercentageTab" class="form-input" placeholder="10" step="0.1" min="0" max="100" required>
+                        <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                            What percentage of your income do you want to give to charity?
+                        </p>
+                    </div>
+                    <div class="form-group" id="retroactiveGroupTab" style="display: none;">
+                        <label class="form-label">Apply Change</label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" name="applyChangeTab" value="retroactive" id="applyRetroactiveTab" checked>
+                                <label for="applyRetroactiveTab" class="radio-label">Retroactively</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="applyChangeTab" value="prospective" id="applyProspectiveTab">
+                                <label for="applyProspectiveTab" class="radio-label">Going Forward</label>
+                            </div>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                            Retroactive: Recalculates all past transactions. Going Forward: Only new transactions use the new percentage.
+                        </p>
+                    </div>
+                    <div class="form-group" id="prospectiveDateGroupTab" style="display: none;">
+                        <label class="form-label" for="prospectiveDateTab">Effective Date for Change</label>
+                        <input type="date" id="prospectiveDateTab" class="form-input">
+                        <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                            New percentage will apply to transactions on or after this date
+                        </p>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+
+            <div style="background: var(--bg-secondary); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 2rem;">
+                <h2 class="section-title">Import/Export Transaction History</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Backup and restore your transaction data</p>
+
+                <div class="form-group">
+                    <label class="form-label">Import from CSV</label>
+                    <input type="file" id="importCsvInput" accept=".csv" style="display: none;">
+                    <button class="btn btn-secondary" id="importCsvBtn" style="width: 100%;">📤 Import CSV</button>
+                    <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                        Restore your transaction history from a previously exported CSV file
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <button class="btn btn-primary" id="downloadCsvBtn" style="width: 100%;">📥 Download CSV</button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="exportEmail">Email Address (for backup)</label>
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="email" id="exportEmail" class="form-input" placeholder="your@email.com" style="flex: 1;">
+                        <button class="btn btn-primary" id="emailCsvBtn">📧 Send</button>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                        Send a backup of your transaction history to your email
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Auto-Export</label>
+                    <div class="radio-option">
+                        <input type="checkbox" id="autoExportEnabled">
+                        <label for="autoExportEnabled" class="radio-label">Enable automatic backups</label>
+                    </div>
+                </div>
+
+                <div class="form-group" id="autoExportSettings" style="display: none;">
+                    <label class="form-label" for="autoExportInterval">Backup Frequency</label>
+                    <select id="autoExportInterval" class="form-select">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly" selected>Monthly</option>
+                    </select>
+                    <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                        Automatically download a backup of your transactions
+                    </p>
+                </div>
+            </div>
+
+            <div style="background: var(--bg-secondary); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                <h2 class="section-title">Account History</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1rem;">Changes to your charity percentage goal</p>
+                <div id="settingsHistory"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div class="modal-overlay" id="transactionModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="transactionModalTitle">Log Transaction</h2>
+            </div>
+            <form id="transactionForm">
+                <input type="hidden" id="editTransactionId">
+                <input type="hidden" id="editRecurringSeriesId">
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="type" value="income" id="typeIncome" checked>
+                        <label for="typeIncome" class="radio-label">Income</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="type" value="donation" id="typeDonation">
+                        <label for="typeDonation" class="radio-label">Donation</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="transactionDate">Date</label>
+                    <input type="date" id="transactionDate" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="amount">Amount ($)</label>
+                    <input type="number" id="amount" class="form-input" placeholder="0.00" step="0.01" required>
+                </div>
+                <div class="form-group autocomplete-wrapper">
+                    <label class="form-label" for="description">Description</label>
+                    <input type="text" id="description" class="form-input" placeholder="e.g., Monthly salary, Church donation" autocomplete="off">
+                    <div class="autocomplete-dropdown" id="autocompleteDropdown" style="display: none;"></div>
+                </div>
+                <div class="form-group" id="customPercentageGroup">
+                    <label class="form-label" for="customPercentage">Custom Charity % (Optional)</label>
+                    <input type="number" id="customPercentage" class="form-input" placeholder="Leave blank to use default" step="0.1" min="0" max="100">
+                    <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                        Override the default percentage for this transaction only
+                    </p>
+                </div>
+                <div class="form-group" id="recurringEditGroup" style="display: none;">
+                    <label class="form-label">Apply Changes To</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="recurringEdit" value="single" id="recurringSingle" checked>
+                            <label for="recurringSingle" class="radio-label">This Only</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="recurringEdit" value="all" id="recurringAll">
+                            <label for="recurringAll" class="radio-label">All in Series</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="recurringEdit" value="stop" id="recurringStop">
+                            <label for="recurringStop" class="radio-label">Stop Series</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group" id="stopDateGroup" style="display: none;">
+                    <label class="form-label" for="stopDate">Stop Series After Date</label>
+                    <input type="date" id="stopDate" class="form-input">
+                    <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                        All recurring transactions after this date will be removed
+                    </p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelTransactionBtn">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="deleteTransactionBtn" style="display: none;">Delete</button>
+                    <button type="submit" class="btn btn-primary" id="saveTransactionBtn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recurring Modal -->
+    <div class="modal-overlay" id="recurringModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Add Recurring Transaction</h2>
+            </div>
+            <form id="recurringForm">
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="recurringType" value="income" id="recurringTypeIncome" checked>
+                        <label for="recurringTypeIncome" class="radio-label">Income</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="recurringType" value="donation" id="recurringTypeDonation">
+                        <label for="recurringTypeDonation" class="radio-label">Donation</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="recurringAmount">Amount ($)</label>
+                    <input type="number" id="recurringAmount" class="form-input" placeholder="0.00" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="recurringDescription">Description</label>
+                    <input type="text" id="recurringDescription" class="form-input" placeholder="e.g., Monthly salary" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="recurringFrequency">Frequency</label>
+                    <select id="recurringFrequency" class="form-select" required>
+                        <option value="weekly">Weekly</option>
+                        <option value="biweekly">Bi-weekly</option>
+                        <option value="monthly" selected>Monthly</option>
+                        <option value="quarterly">Quarterly</option>
+                        <option value="yearly">Yearly</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="recurringStartDate">Start Date</label>
+                    <input type="date" id="recurringStartDate" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="recurringCount">Number of Occurrences</label>
+                    <input type="number" id="recurringCount" class="form-input" placeholder="12 or leave blank for infinite" min="1" max="999">
+                    <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                        Leave blank or enter 0 for infinite recurring transactions (up to 999 will be created)
+                    </p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelRecurringBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Series</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Settings</h2>
+            </div>
+            <form id="settingsForm">
+                <div class="form-group">
+                    <label class="form-label" for="charityPercentage">Charity Percentage Goal</label>
+                    <input type="number" id="charityPercentage" class="form-input" placeholder="10" step="0.1" min="0" max="100" required>
+                    <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                        What percentage of your income do you want to give to charity?
+                    </p>
+                </div>
+                <div class="form-group" id="retroactiveGroup" style="display: none;">
+                    <label class="form-label">Apply Change</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="applyChange" value="retroactive" id="applyRetroactive" checked>
+                            <label for="applyRetroactive" class="radio-label">Retroactively</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="applyChange" value="prospective" id="applyProspective">
+                            <label for="applyProspective" class="radio-label">Going Forward</label>
+                        </div>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                        Retroactive: Recalculates all past transactions. Going Forward: Only new transactions use the new percentage.
+                    </p>
+                </div>
+                <div class="form-group" id="prospectiveDateGroup" style="display: none;">
+                    <label class="form-label" for="prospectiveDate">Effective Date for Change</label>
+                    <input type="date" id="prospectiveDate" class="form-input">
+                    <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                        New percentage will apply to transactions on or after this date
+                    </p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelSettingsBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Welcome to Charity Tracker</h2>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                Sign in to save your data and access it from any device.
+            </p>
+            <button class="google-btn" id="googleSignInBtn">
+                <svg class="google-icon" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Sign in with Google
+            </button>
+            <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 1rem; text-align: center;">
+                Or <a href="#" id="continueWithoutLogin" style="color: var(--accent-primary); text-decoration: none;">continue without signing in</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Setup Modal -->
+    <div class="modal-overlay" id="setupModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Welcome to Charity Tracker</h2>
+            </div>
+            <form id="setupForm">
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    Let's set up your giving goal. What percentage of your income would you like to dedicate to charity?
+                </p>
+                <div class="form-group">
+                    <label class="form-label" for="setupPercentage">Charity Percentage Goal</label>
+                    <input type="number" id="setupPercentage" class="form-input" placeholder="10" step="0.1" min="0" max="100" required>
+                    <p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.5rem;">
+                        Common values: 10%, 5%, or any amount that works for you
+                    </p>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Get Started</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+            document.documentElement.classList.toggle('dark', e.matches);
+        });
+
+        // Data
+        let transactions = [];
+        let charityPercentage = null;
+        let currentSearchIncome = '';
+        let currentSearchDonation = '';
+        let userEmail = null;
+        let userName = null;
+        let settingsHistory = [];
+        let autoExportInterval = null;
+        let lastAutoExport = null;
+
+        // LocalStorage keys
+        const STORAGE_KEYS = {
+            TRANSACTIONS: 'charityTracker_transactions',
+            PERCENTAGE: 'charityTracker_percentage',
+            USER_EMAIL: 'charityTracker_userEmail',
+            USER_NAME: 'charityTracker_userName',
+            SETTINGS_HISTORY: 'charityTracker_settingsHistory',
+            AUTO_EXPORT_ENABLED: 'charityTracker_autoExportEnabled',
+            AUTO_EXPORT_INTERVAL: 'charityTracker_autoExportInterval',
+            LAST_AUTO_EXPORT: 'charityTracker_lastAutoExport'
+        };
+
+        // Save data to localStorage
+        function saveToLocalStorage() {
+            try {
+                // Convert transactions dates to ISO strings for storage
+                const transactionsToSave = transactions.map(t => ({
+                    ...t,
+                    date: t.date.toISOString()
+                }));
+
+                localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactionsToSave));
+                localStorage.setItem(STORAGE_KEYS.PERCENTAGE, JSON.stringify(charityPercentage));
+                localStorage.setItem(STORAGE_KEYS.USER_EMAIL, JSON.stringify(userEmail));
+                localStorage.setItem(STORAGE_KEYS.USER_NAME, JSON.stringify(userName));
+
+                // Convert settings history dates
+                const historyToSave = settingsHistory.map(h => ({
+                    ...h,
+                    oldTransactions: h.oldTransactions.map(t => ({
+                        ...t,
+                        date: t.date.toISOString()
+                    }))
+                }));
+                localStorage.setItem(STORAGE_KEYS.SETTINGS_HISTORY, JSON.stringify(historyToSave));
+                localStorage.setItem(STORAGE_KEYS.LAST_AUTO_EXPORT, JSON.stringify(lastAutoExport));
+            } catch (e) {
+                console.error('Error saving to localStorage:', e);
+            }
+        }
+
+        // Load data from localStorage
+        function loadFromLocalStorage() {
+            try {
+                const savedTransactions = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
+                if (savedTransactions) {
+                    const parsed = JSON.parse(savedTransactions);
+                    transactions = parsed.map(t => ({
+                        ...t,
+                        date: new Date(t.date)
+                    }));
+                }
+
+                const savedPercentage = localStorage.getItem(STORAGE_KEYS.PERCENTAGE);
+                if (savedPercentage) {
+                    charityPercentage = JSON.parse(savedPercentage);
+                }
+
+                const savedEmail = localStorage.getItem(STORAGE_KEYS.USER_EMAIL);
+                if (savedEmail) {
+                    userEmail = JSON.parse(savedEmail);
+                }
+
+                const savedName = localStorage.getItem(STORAGE_KEYS.USER_NAME);
+                if (savedName) {
+                    userName = JSON.parse(savedName);
+                }
+
+                const savedHistory = localStorage.getItem(STORAGE_KEYS.SETTINGS_HISTORY);
+                if (savedHistory) {
+                    const parsed = JSON.parse(savedHistory);
+                    settingsHistory = parsed.map(h => ({
+                        ...h,
+                        oldTransactions: h.oldTransactions.map(t => ({
+                            ...t,
+                            date: new Date(t.date)
+                        }))
+                    }));
+                }
+
+                const savedLastExport = localStorage.getItem(STORAGE_KEYS.LAST_AUTO_EXPORT);
+                if (savedLastExport) {
+                    lastAutoExport = JSON.parse(savedLastExport);
+                }
+
+                const savedAutoExportEnabled = localStorage.getItem(STORAGE_KEYS.AUTO_EXPORT_ENABLED);
+                if (savedAutoExportEnabled === 'true') {
+                    document.getElementById('autoExportEnabled').checked = true;
+                    document.getElementById('autoExportSettings').style.display = 'block';
+
+                    const savedInterval = localStorage.getItem(STORAGE_KEYS.AUTO_EXPORT_INTERVAL);
+                    if (savedInterval) {
+                        document.getElementById('autoExportInterval').value = savedInterval;
+                    }
+                    setupAutoExport();
+                }
+            } catch (e) {
+                console.error('Error loading from localStorage:', e);
+            }
+        }
+
+        // Utility functions
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+        }
+
+        function formatDate(date) {
+            return new Intl.DateTimeFormat('en-US', {
+                year: 'numeric', month: 'short', day: 'numeric'
+            }).format(date);
+        }
+
+        function getTodayMidnight() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return today;
+        }
+
+        function getTransactionPercentage(transaction) {
+            if (transaction.customPercentage !== undefined && transaction.customPercentage !== null) {
+                return transaction.customPercentage;
+            }
+            return transaction.appliedPercentage || charityPercentage || 0;
+        }
+
+        function calculateCharityImpact(transaction) {
+            const percentage = getTransactionPercentage(transaction);
+            if (transaction.type === 'income') {
+                return transaction.amount * (percentage / 100);
+            }
+            return transaction.amount;
+        }
+
+        function calculateBalance() {
+            const today = getTodayMidnight();
+            let balance = 0;
+            transactions.forEach(t => {
+                // Only include transactions dated today or before
+                if (t.date <= today) {
+                    if (t.type === 'income') {
+                        balance += calculateCharityImpact(t);
+                    } else {
+                        balance -= t.amount;
+                    }
+                }
+            });
+            return balance;
+        }
+
+        function updateBalance() {
+            const balance = calculateBalance();
+            document.getElementById('balanceAmount').textContent = formatCurrency(balance);
+
+            if (charityPercentage !== null) {
+                if (balance >= 0) {
+                    document.getElementById('balanceNote').textContent = 'due to charity to meet your goal';
+                } else {
+                    const amountNeeded = Math.abs(balance) / (charityPercentage / 100);
+                    document.getElementById('balanceNote').textContent = `No charity due for another ${formatCurrency(amountNeeded)} of income`;
+                }
+                document.getElementById('subtitle').textContent = `Track your ${charityPercentage}% giving commitment`;
+            }
+        }
+
+        function renderTransactions() {
+            const list = document.getElementById('transactionList');
+            if (transactions.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><p>No transactions yet!</p></div>';
+                return;
+            }
+
+            const sorted = [...transactions].sort((a, b) => b.date - a.date);
+            list.innerHTML = sorted.map((t, i) => {
+                const impact = calculateCharityImpact(t);
+                const percentage = getTransactionPercentage(t);
+                const impactText = t.type === 'income'
+                    ? `+${formatCurrency(impact)} to balance (${percentage}%)`
+                    : `${formatCurrency(t.amount)} donated`;
+                const desc = t.description ? `<div class="transaction-description">${t.description}${t.recurringSeriesId ? '<span class="recurring-badge">🔄 Recurring</span>' : ''}</div>` : '';
+
+                return `
+                    <div class="transaction-item" data-id="${t.id}">
+                        <div class="transaction-info">
+                            <div class="transaction-type ${t.type}">${t.type}</div>
+                            <div class="transaction-date">${formatDate(t.date)}</div>
+                            ${desc}
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount-primary">${formatCurrency(t.amount)}</div>
+                            <div class="amount-secondary">${impactText}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            list.querySelectorAll('.transaction-item[data-id]').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    const id = parseInt(this.dataset.id);
+                    editTransaction(id);
+                });
+            });
+        }
+
+        function editTransaction(id) {
+            const transaction = transactions.find(t => t.id === id);
+            if (!transaction) return;
+
+            document.getElementById('transactionModalTitle').textContent = 'Edit Transaction';
+            document.getElementById('editTransactionId').value = id;
+            document.getElementById('editRecurringSeriesId').value = transaction.recurringSeriesId || '';
+            document.querySelector(`input[name="type"][value="${transaction.type}"]`).checked = true;
+            toggleCustomPercentageField(transaction.type);
+            document.getElementById('transactionDate').value = transaction.date.toISOString().split('T')[0];
+            document.getElementById('amount').value = Math.abs(transaction.amount);
+            document.getElementById('description').value = transaction.description || '';
+            document.getElementById('customPercentage').value = transaction.customPercentage || '';
+            document.getElementById('deleteTransactionBtn').style.display = 'block';
+
+            if (transaction.recurringSeriesId) {
+                document.getElementById('recurringEditGroup').style.display = 'block';
+            } else {
+                document.getElementById('recurringEditGroup').style.display = 'none';
+            }
+
+            document.getElementById('transactionModal').style.display = 'flex';
+        }
+
+        function deleteTransaction(id) {
+            const transaction = transactions.find(t => t.id === id);
+            const isRecurring = transaction && transaction.recurringSeriesId;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.style.display = 'flex';
+
+            const recurringOptions = isRecurring ? `
+                <div class="form-group">
+                    <label class="form-label">Delete</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="deleteRecurring" value="single" id="deleteSingle" checked>
+                            <label for="deleteSingle" class="radio-label">This Only</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="deleteRecurring" value="all" id="deleteAll">
+                            <label for="deleteAll" class="radio-label">All in Series</label>
+                        </div>
+                    </div>
+                </div>
+            ` : '';
+
+            modal.innerHTML = `
+                <div class="modal" style="max-width: 400px;">
+                    <div class="modal-header">
+                        <h2 class="modal-title">Confirm Delete</h2>
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Are you sure you want to delete this transaction? This cannot be undone.
+                    </p>
+                    ${recurringOptions}
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">Cancel</button>
+                        <button class="btn btn-danger" onclick="confirmDelete(${id}, ${isRecurring})">Delete</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        window.confirmDelete = function(id, isRecurring) {
+            const transaction = transactions.find(t => t.id === id);
+
+            if (isRecurring) {
+                const deleteAll = document.getElementById('deleteAll') && document.getElementById('deleteAll').checked;
+                if (deleteAll && transaction.recurringSeriesId) {
+                    transactions = transactions.filter(t => t.recurringSeriesId !== transaction.recurringSeriesId);
+                } else {
+                    transactions = transactions.filter(t => t.id !== id);
+                }
+            } else {
+                transactions = transactions.filter(t => t.id !== id);
+            }
+
+            document.querySelectorAll('.modal-overlay').forEach(m => m.remove());
+            updateBalance();
+            renderTransactions();
+            saveToLocalStorage();
+        };
+
+        function toggleCustomPercentageField(type) {
+            const customPercentageGroup = document.getElementById('customPercentageGroup');
+            if (type === 'income') {
+                customPercentageGroup.style.display = 'block';
+            } else {
+                customPercentageGroup.style.display = 'none';
+                document.getElementById('customPercentage').value = '';
+            }
+        }
+
+        function showTransactionModal() {
+            document.getElementById('transactionModalTitle').textContent = 'Log Transaction';
+            document.getElementById('transactionForm').reset();
+            document.getElementById('editTransactionId').value = '';
+            document.getElementById('editRecurringSeriesId').value = '';
+            document.getElementById('deleteTransactionBtn').style.display = 'none';
+            document.getElementById('recurringEditGroup').style.display = 'none';
+            document.getElementById('stopDateGroup').style.display = 'none';
+            document.getElementById('transactionDate').value = new Date().toISOString().split('T')[0];
+            toggleCustomPercentageField('income');
+            document.getElementById('transactionModal').style.display = 'flex';
+        }
+
+        function addOrUpdateTransaction(e) {
+            e.preventDefault();
+            const id = document.getElementById('editTransactionId').value;
+            const type = document.querySelector('input[name="type"]:checked').value;
+            let amount = parseFloat(document.getElementById('amount').value);
+            const date = new Date(document.getElementById('transactionDate').value + 'T00:00:00');
+            const description = document.getElementById('description').value.trim();
+            const customPercentage = type === 'income' && document.getElementById('customPercentage').value
+                ? parseFloat(document.getElementById('customPercentage').value)
+                : null;
+
+            if (id) {
+                const transaction = transactions.find(t => t.id === parseInt(id));
+                const editAction = transaction.recurringSeriesId && document.querySelector('input[name="recurringEdit"]:checked')
+                    ? document.querySelector('input[name="recurringEdit"]:checked').value
+                    : 'single';
+
+                if (editAction === 'stop') {
+                    const stopDate = new Date(document.getElementById('stopDate').value + 'T00:00:00');
+                    transactions = transactions.filter(t => {
+                        if (t.recurringSeriesId === transaction.recurringSeriesId) {
+                            return t.date <= stopDate;
+                        }
+                        return true;
+                    });
+                } else if (editAction === 'all') {
+                    transactions.forEach(t => {
+                        if (t.recurringSeriesId === transaction.recurringSeriesId) {
+                            t.type = type;
+                            t.amount = amount;
+                            t.description = description;
+                            if (type === 'income') {
+                                t.customPercentage = customPercentage;
+                            }
+                        }
+                    });
+                } else {
+                    if (transaction) {
+                        transaction.type = type;
+                        transaction.amount = amount;
+                        transaction.date = date;
+                        transaction.description = description;
+                        if (type === 'income') {
+                            transaction.customPercentage = customPercentage;
+                        }
+                        if (transaction.recurringSeriesId) {
+                            transaction.recurringSeriesId = null;
+                        }
+                    }
+                }
+            } else {
+                transactions.push({
+                    id: Date.now(),
+                    type,
+                    amount,
+                    date,
+                    description,
+                    customPercentage: type === 'income' ? customPercentage : null,
+                    appliedPercentage: charityPercentage
+                });
+            }
+
+            document.getElementById('transactionModal').style.display = 'none';
+            updateBalance();
+            renderTransactions();
+            saveToLocalStorage();
+        }
+
+        function addRecurringTransactions(e) {
+            e.preventDefault();
+            const type = document.querySelector('input[name="recurringType"]:checked').value;
+            const amount = parseFloat(document.getElementById('recurringAmount').value);
+            const description = document.getElementById('recurringDescription').value.trim();
+            const frequency = document.getElementById('recurringFrequency').value;
+            const startDate = new Date(document.getElementById('recurringStartDate').value + 'T00:00:00');
+            let count = parseInt(document.getElementById('recurringCount').value) || 0;
+
+            if (count === 0) count = 999;
+
+            const seriesId = Date.now();
+            const intervals = {
+                weekly: 7,
+                biweekly: 14,
+                monthly: 30,
+                quarterly: 90,
+                yearly: 365
+            };
+
+            for (let i = 0; i < count; i++) {
+                const date = new Date(startDate);
+                if (frequency === 'monthly') {
+                    date.setMonth(date.getMonth() + i);
+                } else {
+                    date.setDate(date.getDate() + (intervals[frequency] * i));
+                }
+
+                transactions.push({
+                    id: Date.now() + i,
+                    type,
+                    amount,
+                    date,
+                    description: count === 999 ? description : `${description} (${i + 1}/${count})`,
+                    appliedPercentage: charityPercentage,
+                    recurringSeriesId: seriesId
+                });
+            }
+
+            document.getElementById('recurringModal').style.display = 'none';
+            document.getElementById('recurringForm').reset();
+            updateBalance();
+            renderTransactions();
+            saveToLocalStorage();
+        }
+
+        function updateCharityPercentage(newPercentage, isRetroactive, effectiveDate = null) {
+            // Save to history for undo and revert
+            settingsHistory.push({
+                type: 'percentageChange',
+                oldPercentage: charityPercentage,
+                newPercentage: newPercentage,
+                oldTransactions: transactions.map(t => ({...t})),
+                timestamp: Date.now(),
+                isRetroactive: isRetroactive,
+                effectiveDate: effectiveDate
+            });
+
+            const oldPercentage = charityPercentage;
+            charityPercentage = newPercentage;
+
+            if (!isRetroactive && oldPercentage !== null) {
+                const effectiveDateObj = effectiveDate ? new Date(effectiveDate + 'T00:00:00') : new Date();
+                transactions.forEach(t => {
+                    if (t.date < effectiveDateObj) {
+                        if (t.appliedPercentage === undefined || t.appliedPercentage === null) {
+                            t.appliedPercentage = oldPercentage;
+                        }
+                    } else {
+                        if (t.customPercentage === undefined || t.customPercentage === null) {
+                            t.appliedPercentage = newPercentage;
+                        }
+                    }
+                });
+            } else {
+                transactions.forEach(t => {
+                    if (t.customPercentage === undefined || t.customPercentage === null) {
+                        t.appliedPercentage = newPercentage;
+                    }
+                });
+            }
+
+            updateBalance();
+            renderTransactions();
+            renderSettingsHistory();
+            showUndoBanner();
+            saveToLocalStorage();
+        }
+
+        function renderSettingsHistory() {
+            const historyContainer = document.getElementById('settingsHistory');
+            if (!historyContainer) return;
+
+            if (settingsHistory.length === 0) {
+                historyContainer.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 2rem;">No changes yet</p>';
+                return;
+            }
+
+            // Show all changes
+            const recentHistory = [...settingsHistory].reverse();
+
+            let historyHtml = '<div style="display: flex; flex-direction: column; gap: 0.75rem;">';
+            recentHistory.forEach((change, index) => {
+                const date = new Date(change.timestamp);
+                const dateStr = formatDate(date) + ' at ' + date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+                historyHtml += `
+                    <div style="background: var(--bg-accent); padding: 1rem; border-radius: 8px;">
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary);">
+                                Changed from ${change.oldPercentage}% to ${change.newPercentage}%
+                            </div>
+                            <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">
+                                ${dateStr}
+                            </div>
+                            <div style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.25rem;">
+                                ${change.isRetroactive ? 'Applied retroactively' : `Applied going forward${change.effectiveDate ? ' from ' + formatDate(new Date(change.effectiveDate + 'T00:00:00')) : ''}`}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            historyHtml += '</div>';
+
+            historyContainer.innerHTML = historyHtml;
+        }
+
+        function updateSettingsTabForm() {
+            const percentageInput = document.getElementById('charityPercentageTab');
+            if (percentageInput) {
+                percentageInput.value = charityPercentage || '';
+            }
+        }
+
+        function updateProfile() {
+            document.getElementById('profileName').textContent = userName || 'Not signed in';
+            document.getElementById('profileEmail').textContent = userEmail || 'Not signed in';
+        }
+
+        function generateCSV() {
+            if (transactions.length === 0) {
+                return 'No transactions to export';
+            }
+
+            // CSV header
+            let csv = 'Date,Type,Amount,Description,Charity %,Charity Impact,Recurring\n';
+
+            // Sort transactions by date
+            const sorted = [...transactions].sort((a, b) => b.date - a.date);
+
+            // Add each transaction
+            sorted.forEach(t => {
+                const dateStr = t.date.toISOString().split('T')[0];
+                const percentage = getTransactionPercentage(t);
+                const impact = calculateCharityImpact(t);
+                const description = (t.description || '').replace(/,/g, ';'); // Replace commas to avoid CSV issues
+                const isRecurring = t.recurringSeriesId ? 'Yes' : 'No';
+
+                csv += `${dateStr},${t.type},${t.amount},"${description}",${percentage}%,${impact},${isRecurring}\n`;
+            });
+
+            return csv;
+        }
+
+        function downloadCSV() {
+            if (transactions.length === 0) {
+                showNotification('No transactions to export', 'error');
+                return;
+            }
+
+            const csv = generateCSV();
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `charity-tracker-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showNotification('CSV downloaded successfully', 'success');
+        }
+
+        function importCSV() {
+            const input = document.getElementById('importCsvInput');
+            input.click();
+        }
+
+        function parseCSVFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csv = e.target.result;
+                    const lines = csv.split('\n');
+
+                    // Skip header row
+                    if (lines.length < 2) {
+                        showNotification('CSV file is empty or invalid', 'error');
+                        return;
+                    }
+
+                    // Show confirmation modal
+                    const modal = document.createElement('div');
+                    modal.className = 'modal-overlay';
+                    modal.style.display = 'flex';
+                    modal.innerHTML = `
+                        <div class="modal" style="max-width: 500px;">
+                            <div class="modal-header">
+                                <h2 class="modal-title">Import CSV</h2>
+                            </div>
+                            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                                How would you like to import this data?
+                            </p>
+                            <div class="form-group">
+                                <div class="radio-group" style="flex-direction: column;">
+                                    <div class="radio-option">
+                                        <input type="radio" name="importMode" value="merge" id="importMerge" checked>
+                                        <label for="importMerge" class="radio-label">Merge with existing data</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" name="importMode" value="replace" id="importReplace">
+                                        <label for="importReplace" class="radio-label">Replace all existing data</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-actions">
+                                <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">Cancel</button>
+                                <button class="btn btn-primary" id="confirmImportBtn">Import</button>
+                            </div>
+                        </div>
+                    `;
+                    document.body.appendChild(modal);
+
+                    document.getElementById('confirmImportBtn').addEventListener('click', () => {
+                        const mode = document.querySelector('input[name="importMode"]:checked').value;
+                        processCSVImport(lines, mode);
+                        modal.remove();
+                    });
+
+                } catch (error) {
+                    showNotification('Error reading CSV file: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function processCSVImport(lines, mode) {
+            try {
+                const importedTransactions = [];
+                let successCount = 0;
+                let errorCount = 0;
+
+                // Parse each line (skip header)
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line) continue;
+
+                    // Parse CSV line (handle quoted fields)
+                    const fields = parseCSVLine(line);
+
+                    if (fields.length < 7) continue;
+
+                    try {
+                        const transaction = {
+                            id: Date.now() + i, // Generate new ID
+                            date: new Date(fields[0] + 'T00:00:00'),
+                            type: fields[1],
+                            amount: parseFloat(fields[2]),
+                            description: fields[3],
+                            customPercentage: fields[4] ? parseFloat(fields[4].replace('%', '')) : null,
+                            appliedPercentage: charityPercentage,
+                            recurringSeriesId: null // Don't preserve recurring series on import
+                        };
+
+                        // Validate transaction
+                        if (isNaN(transaction.date.getTime()) ||
+                            !['income', 'donation'].includes(transaction.type) ||
+                            isNaN(transaction.amount)) {
+                            errorCount++;
+                            continue;
+                        }
+
+                        importedTransactions.push(transaction);
+                        successCount++;
+                    } catch (err) {
+                        errorCount++;
+                    }
+                }
+
+                if (importedTransactions.length === 0) {
+                    showNotification('No valid transactions found in CSV', 'error');
+                    return;
+                }
+
+                // Apply import mode
+                if (mode === 'replace') {
+                    transactions = importedTransactions;
+                } else {
+                    // Merge: add new transactions
+                    transactions.push(...importedTransactions);
+                }
+
+                updateBalance();
+                renderTransactions();
+                saveToLocalStorage();
+
+                showNotification(`Import complete: ${successCount} transactions imported${errorCount > 0 ? `, ${errorCount} skipped` : ''}`, 'success');
+
+            } catch (error) {
+                showNotification('Error importing CSV: ' + error.message, 'error');
+            }
+        }
+
+        function parseCSVLine(line) {
+            const fields = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    fields.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            fields.push(current.trim());
+
+            return fields;
+        }
+
+        function emailCSV() {
+            const email = document.getElementById('exportEmail').value;
+            if (!email) {
+                showNotification('Please enter an email address', 'error');
+                return;
+            }
+
+            // In a real app, this would send to a backend API
+            // For now, we'll simulate it and download the CSV
+            downloadCSV();
+            showNotification(`CSV backup would be sent to ${email} (simulated - file downloaded instead)`, 'success');
+        }
+
+        function setupAutoExport() {
+            const enabled = document.getElementById('autoExportEnabled').checked;
+            const interval = document.getElementById('autoExportInterval').value;
+
+            // Clear existing interval
+            if (autoExportInterval) {
+                clearInterval(autoExportInterval);
+                autoExportInterval = null;
+            }
+
+            if (!enabled) {
+                showNotification('Auto-export disabled', 'success');
+                return;
+            }
+
+            // Set up new interval
+            const intervals = {
+                daily: 24 * 60 * 60 * 1000,      // 24 hours
+                weekly: 7 * 24 * 60 * 60 * 1000,  // 7 days
+                monthly: 30 * 24 * 60 * 60 * 1000 // 30 days
+            };
+
+            const ms = intervals[interval];
+
+            // For demo purposes, we'll check every minute if it's time to export
+            // In a real app, this would be handled by a backend service
+            autoExportInterval = setInterval(() => {
+                const now = Date.now();
+                if (!lastAutoExport || (now - lastAutoExport) >= ms) {
+                    downloadCSV();
+                    lastAutoExport = now;
+                    showNotification(`Auto-backup created (${interval})`, 'success');
+                }
+            }, 60000); // Check every minute
+
+            showNotification(`Auto-export enabled (${interval})`, 'success');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 2rem;
+                right: 2rem;
+                background: ${type === 'error' ? 'var(--danger-color)' : type === 'success' ? 'var(--accent-primary)' : 'var(--bg-secondary)'};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 12px;
+                box-shadow: 0 8px 24px var(--shadow);
+                z-index: 1002;
+                animation: slideIn 0.3s ease-out;
+                max-width: 400px;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'fadeOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        function showUndoBanner() {
+            const existing = document.getElementById('undoBanner');
+            if (existing) existing.remove();
+
+            const banner = document.createElement('div');
+            banner.id = 'undoBanner';
+            banner.className = 'undo-banner';
+            banner.innerHTML = `
+                <span>Settings changed</span>
+                <button class="btn btn-warning" onclick="undoLastChange()" style="padding: 0.5rem 1rem;">Undo</button>
+                <button class="btn btn-secondary" onclick="dismissUndo()" style="padding: 0.5rem 1rem;">Dismiss</button>
+            `;
+            document.body.appendChild(banner);
+
+            setTimeout(() => {
+                if (document.getElementById('undoBanner')) {
+                    dismissUndo();
+                }
+            }, 10000);
+        }
+
+        window.undoLastChange = function() {
+            if (settingsHistory.length > 0) {
+                const lastChange = settingsHistory.pop();
+                charityPercentage = lastChange.oldPercentage;
+                transactions = lastChange.oldTransactions;
+                updateBalance();
+                renderTransactions();
+                renderSettingsHistory();
+                updateSettingsTabForm();
+            }
+            dismissUndo();
+        };
+
+        window.dismissUndo = function() {
+            const banner = document.getElementById('undoBanner');
+            if (banner) banner.remove();
+        };
+
+        function updateSummary() {
+            const startDate = new Date(document.getElementById('summaryStartDate').value + 'T00:00:00');
+            const endDate = new Date(document.getElementById('summaryEndDate').value + 'T23:59:59');
+
+            const filtered = transactions.filter(t => t.date >= startDate && t.date <= endDate);
+
+            let totalIncome = 0;
+            let totalDonations = 0;
+            let totalCharityImpact = 0;
+            let donationCount = 0;
+            const incomeByDesc = {};
+            const donationByDesc = {};
+            const incomeCountByDesc = {};
+            const donationCountByDesc = {};
+
+            filtered.forEach(t => {
+                if (t.type === 'income') {
+                    totalIncome += t.amount;
+                    totalCharityImpact += calculateCharityImpact(t);
+                    if (t.description) {
+                        const baseDesc = t.description.replace(/\s*\(\d+\/\d+\)$/, '');
+                        incomeByDesc[baseDesc] = (incomeByDesc[baseDesc] || 0) + t.amount;
+                        incomeCountByDesc[baseDesc] = (incomeCountByDesc[baseDesc] || 0) + 1;
+                    }
+                } else {
+                    totalDonations += t.amount;
+                    donationCount++;
+                    if (t.description) {
+                        const baseDesc = t.description.replace(/\s*\(\d+\/\d+\)$/, '');
+                        donationByDesc[baseDesc] = (donationByDesc[baseDesc] || 0) + t.amount;
+                        donationCountByDesc[baseDesc] = (donationCountByDesc[baseDesc] || 0) + 1;
+                    }
+                }
+            });
+
+            const incomeCount = filtered.filter(t => t.type === 'income').length;
+            const statsHtml = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Income</div>
+                    <div class="stat-value">${formatCurrency(totalIncome)}</div>
+                    <div class="stat-subvalue">${incomeCount} transaction${incomeCount !== 1 ? 's' : ''}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Donations</div>
+                    <div class="stat-value">${formatCurrency(totalDonations)}</div>
+                    <div class="stat-subvalue">${donationCount} transaction${donationCount !== 1 ? 's' : ''}</div>
+                </div>
+            `;
+
+            document.getElementById('summaryStats').innerHTML = statsHtml;
+
+            let detailsHtml = '';
+
+            if (Object.keys(incomeByDesc).length > 0) {
+                detailsHtml += `
+                    <h3 class="section-title">Income by Category</h3>
+                    <div class="form-group">
+                        <input type="text" id="incomeSearch" class="form-input" placeholder="Search categories..." value="${currentSearchIncome}">
+                    </div>
+                    <div class="transaction-list">
+                `;
+
+                const incomeEntries = Object.entries(incomeByDesc).sort((a, b) => b[1] - a[1]);
+                const filteredIncome = currentSearchIncome
+                    ? incomeEntries.filter(([desc]) => desc.toLowerCase().includes(currentSearchIncome.toLowerCase()))
+                    : incomeEntries;
+
+                filteredIncome.forEach(([desc, amount]) => {
+                    const count = incomeCountByDesc[desc];
+                    detailsHtml += `
+                        <div class="transaction-item" data-category="${desc}" data-type="income">
+                            <div class="transaction-info">
+                                <div class="transaction-description">${desc}</div>
+                                <div class="transaction-date">${count} transaction${count !== 1 ? 's' : ''}</div>
+                            </div>
+                            <div class="transaction-amount">
+                                <div class="amount-primary">${formatCurrency(amount)}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                detailsHtml += '</div>';
+            }
+
+            if (Object.keys(donationByDesc).length > 0) {
+                detailsHtml += `
+                    <h3 class="section-title" style="margin-top: 2rem;">Donations by Category</h3>
+                    <div class="form-group">
+                        <input type="text" id="donationSearch" class="form-input" placeholder="Search categories..." value="${currentSearchDonation}">
+                    </div>
+                    <div class="transaction-list">
+                `;
+
+                const donationEntries = Object.entries(donationByDesc).sort((a, b) => b[1] - a[1]);
+                const filteredDonations = currentSearchDonation
+                    ? donationEntries.filter(([desc]) => desc.toLowerCase().includes(currentSearchDonation.toLowerCase()))
+                    : donationEntries;
+
+                filteredDonations.forEach(([desc, amount]) => {
+                    const count = donationCountByDesc[desc];
+                    detailsHtml += `
+                        <div class="transaction-item" data-category="${desc}" data-type="donation">
+                            <div class="transaction-info">
+                                <div class="transaction-description">${desc}</div>
+                                <div class="transaction-date">${count} transaction${count !== 1 ? 's' : ''}</div>
+                            </div>
+                            <div class="transaction-amount">
+                                <div class="amount-primary">${formatCurrency(amount)}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                detailsHtml += '</div>';
+            }
+
+            document.getElementById('summaryDetails').innerHTML = detailsHtml;
+
+            const incomeSearch = document.getElementById('incomeSearch');
+            if (incomeSearch) {
+                incomeSearch.addEventListener('input', (e) => {
+                    currentSearchIncome = e.target.value;
+                    updateSummary();
+                });
+            }
+
+            const donationSearch = document.getElementById('donationSearch');
+            if (donationSearch) {
+                donationSearch.addEventListener('input', (e) => {
+                    currentSearchDonation = e.target.value;
+                    updateSummary();
+                });
+            }
+
+            // Add click handlers for category items
+            document.querySelectorAll('[data-category]').forEach(item => {
+                item.addEventListener('click', function() {
+                    const category = this.dataset.category;
+                    const type = this.dataset.type;
+                    showCategoryTransactions(category, type, startDate, endDate);
+                });
+            });
+        }
+
+        function showCategoryTransactions(category, type, startDate, endDate) {
+            const filtered = transactions.filter(t => {
+                const baseDesc = t.description ? t.description.replace(/\s*\(\d+\/\d+\)$/, '') : '';
+                return t.type === type && baseDesc === category && t.date >= startDate && t.date <= endDate;
+            }).sort((a, b) => b.date - a.date);
+
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.style.display = 'flex';
+
+            let transactionListHtml = '';
+            filtered.forEach(t => {
+                const impact = calculateCharityImpact(t);
+                const percentage = getTransactionPercentage(t);
+                const impactText = t.type === 'income'
+                    ? `+${formatCurrency(impact)} to balance (${percentage}%)`
+                    : `${formatCurrency(t.amount)} donated`;
+
+                transactionListHtml += `
+                    <div style="background: var(--bg-accent); padding: 1rem; border-radius: 8px; margin-bottom: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                            <div>
+                                <div style="font-weight: 600; color: var(--${type}-color); text-transform: uppercase; font-size: 0.875rem; letter-spacing: 0.05em;">${type}</div>
+                                <div style="color: var(--text-muted); font-size: 0.8125rem; font-family: 'DM Mono', monospace;">${formatDate(t.date)}</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.125rem; font-weight: 600; font-family: 'DM Mono', monospace;">${formatCurrency(t.amount)}</div>
+                                <div style="font-size: 0.8125rem; color: var(--text-muted);">${impactText}</div>
+                            </div>
+                        </div>
+                        ${t.description ? `<div style="color: var(--text-secondary); font-size: 0.875rem;">${t.description}</div>` : ''}
+                    </div>
+                `;
+            });
+
+            modal.innerHTML = `
+                <div class="modal">
+                    <div class="modal-header">
+                        <h2 class="modal-title">${category}</h2>
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        ${filtered.length} transaction${filtered.length !== 1 ? 's' : ''} in this category
+                    </p>
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        ${transactionListHtml}
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">Close</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Event listeners
+        document.getElementById('logTransactionBtn').addEventListener('click', showTransactionModal);
+        document.getElementById('logRecurringBtn').addEventListener('click', () => {
+            document.getElementById('recurringStartDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('recurringModal').style.display = 'flex';
+        });
+
+        document.getElementById('cancelTransactionBtn').addEventListener('click', () => {
+            document.getElementById('transactionModal').style.display = 'none';
+        });
+
+        document.getElementById('deleteTransactionBtn').addEventListener('click', () => {
+            const id = parseInt(document.getElementById('editTransactionId').value);
+            deleteTransaction(id);
+        });
+
+        document.querySelectorAll('input[name="type"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                toggleCustomPercentageField(e.target.value);
+            });
+        });
+
+        // Show/hide stop date when "Stop Series" is selected
+        document.querySelectorAll('input[name="recurringEdit"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'stop') {
+                    document.getElementById('stopDateGroup').style.display = 'block';
+                    document.getElementById('stopDate').value = new Date().toISOString().split('T')[0];
+                } else {
+                    document.getElementById('stopDateGroup').style.display = 'none';
+                }
+            });
+        });
+
+        document.getElementById('transactionForm').addEventListener('submit', addOrUpdateTransaction);
+
+        document.getElementById('cancelRecurringBtn').addEventListener('click', () => {
+            document.getElementById('recurringModal').style.display = 'none';
+        });
+
+        document.getElementById('recurringForm').addEventListener('submit', addRecurringTransactions);
+
+        document.getElementById('settingsBtn').addEventListener('click', () => {
+            document.getElementById('charityPercentage').value = charityPercentage || '';
+            document.getElementById('retroactiveGroup').style.display = transactions.length > 0 ? 'block' : 'none';
+            document.getElementById('prospectiveDateGroup').style.display = 'none';
+            document.getElementById('settingsModal').style.display = 'flex';
+        });
+
+        // Show/hide effective date field
+        document.querySelectorAll('input[name="applyChange"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'prospective') {
+                    document.getElementById('prospectiveDateGroup').style.display = 'block';
+                    document.getElementById('prospectiveDate').value = new Date().toISOString().split('T')[0];
+                } else {
+                    document.getElementById('prospectiveDateGroup').style.display = 'none';
+                }
+            });
+        });
+
+        document.getElementById('cancelSettingsBtn').addEventListener('click', () => {
+            document.getElementById('settingsModal').style.display = 'none';
+        });
+
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newPercentage = parseFloat(document.getElementById('charityPercentage').value);
+            const isRetroactive = transactions.length === 0 || document.getElementById('applyRetroactive').checked;
+            const effectiveDate = !isRetroactive && document.getElementById('prospectiveDate').value
+                ? document.getElementById('prospectiveDate').value
+                : null;
+            updateCharityPercentage(newPercentage, isRetroactive, effectiveDate);
+            document.getElementById('settingsModal').style.display = 'none';
+        });
+
+        document.getElementById('setupForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const percentage = parseFloat(document.getElementById('setupPercentage').value);
+            updateCharityPercentage(percentage, true);
+            document.getElementById('setupModal').style.display = 'none';
+        });
+
+        // Login handling
+        document.getElementById('googleSignInBtn').addEventListener('click', () => {
+            // Simulated login - in production, this would use real OAuth
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal">
+                    <div class="modal-header">
+                        <h2 class="modal-title">Sign In Information</h2>
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Note: This is a demo. In production, this would use Google OAuth.
+                    </p>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label class="form-label" for="loginEmail">Email</label>
+                            <input type="email" id="loginEmail" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="loginName">Name</label>
+                            <input type="text" id="loginName" class="form-input" required>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary">Continue</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+
+            document.getElementById('loginForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                userEmail = document.getElementById('loginEmail').value;
+                userName = document.getElementById('loginName').value;
+                updateProfile();
+                saveToLocalStorage();
+                modal.remove();
+                document.getElementById('loginModal').style.display = 'none';
+                if (charityPercentage === null) {
+                    document.getElementById('setupModal').style.display = 'flex';
+                }
+            });
+        });
+
+        document.getElementById('continueWithoutLogin').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('loginModal').style.display = 'none';
+            if (charityPercentage === null) {
+                document.getElementById('setupModal').style.display = 'flex';
+            }
+        });
+
+        // CSV Import/Export handlers
+        document.getElementById('importCsvBtn').addEventListener('click', importCSV);
+        document.getElementById('importCsvInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                parseCSVFile(file);
+                e.target.value = ''; // Reset input so same file can be imported again
+            }
+        });
+        document.getElementById('downloadCsvBtn').addEventListener('click', downloadCSV);
+        document.getElementById('emailCsvBtn').addEventListener('click', emailCSV);
+
+        document.getElementById('autoExportEnabled').addEventListener('change', (e) => {
+            const settingsDiv = document.getElementById('autoExportSettings');
+            if (e.target.checked) {
+                settingsDiv.style.display = 'block';
+                setupAutoExport();
+            } else {
+                settingsDiv.style.display = 'none';
+                setupAutoExport();
+            }
+            // Save auto-export preference
+            try {
+                localStorage.setItem(STORAGE_KEYS.AUTO_EXPORT_ENABLED, e.target.checked);
+            } catch(e) {}
+        });
+
+        document.getElementById('autoExportInterval').addEventListener('change', () => {
+            if (document.getElementById('autoExportEnabled').checked) {
+                setupAutoExport();
+            }
+            // Save auto-export interval preference
+            try {
+                localStorage.setItem(STORAGE_KEYS.AUTO_EXPORT_INTERVAL, document.getElementById('autoExportInterval').value);
+            } catch(e) {}
+        });
+
+        // Settings tab form
+        document.getElementById('settingsTabForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newPercentage = parseFloat(document.getElementById('charityPercentageTab').value);
+            const isRetroactive = transactions.length === 0 || document.getElementById('applyRetroactiveTab').checked;
+            const effectiveDate = !isRetroactive && document.getElementById('prospectiveDateTab').value
+                ? document.getElementById('prospectiveDateTab').value
+                : null;
+            updateCharityPercentage(newPercentage, isRetroactive, effectiveDate);
+        });
+
+        // Show/hide effective date field for settings tab
+        document.querySelectorAll('input[name="applyChangeTab"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'prospective') {
+                    document.getElementById('prospectiveDateGroupTab').style.display = 'block';
+                    document.getElementById('prospectiveDateTab').value = new Date().toISOString().split('T')[0];
+                } else {
+                    document.getElementById('prospectiveDateGroupTab').style.display = 'none';
+                }
+            });
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab + '-tab').classList.add('active');
+
+                if (btn.dataset.tab === 'summary') {
+                    const today = new Date().toISOString().split('T')[0];
+                    const firstOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+                    document.getElementById('summaryStartDate').value = firstOfMonth;
+                    document.getElementById('summaryEndDate').value = today;
+                    currentSearchIncome = '';
+                    currentSearchDonation = '';
+                    updateSummary();
+                } else if (btn.dataset.tab === 'settings') {
+                    updateSettingsTabForm();
+                    document.getElementById('retroactiveGroupTab').style.display = transactions.length > 0 ? 'block' : 'none';
+                    document.getElementById('prospectiveDateGroupTab').style.display = 'none';
+                    renderSettingsHistory();
+                    updateProfile();
+                    // Populate export email if user is logged in
+                    if (userEmail && !document.getElementById('exportEmail').value) {
+                        document.getElementById('exportEmail').value = userEmail;
+                    }
+                }
+            });
+        });
+
+        document.getElementById('updateSummaryBtn').addEventListener('click', updateSummary);
+
+        // Autocomplete
+        document.getElementById('description').addEventListener('input', (e) => {
+            const value = e.target.value;
+            const type = document.querySelector('input[name="type"]:checked').value;
+            if (!value) {
+                document.getElementById('autocompleteDropdown').style.display = 'none';
+                return;
+            }
+
+            const suggestions = [...new Set(
+                transactions
+                    .filter(t => t.type === type && t.description && t.description.toLowerCase().includes(value.toLowerCase()))
+                    .map(t => t.description.replace(/\s*\(\d+\/\d+\)$/, ''))
+            )];
+
+            if (suggestions.length > 0) {
+                document.getElementById('autocompleteDropdown').innerHTML = suggestions.map(s =>
+                    `<div class="autocomplete-item" data-value="${s}">${s}</div>`
+                ).join('');
+                document.getElementById('autocompleteDropdown').style.display = 'block';
+            } else {
+                document.getElementById('autocompleteDropdown').style.display = 'none';
+            }
+        });
+
+        document.getElementById('autocompleteDropdown').addEventListener('click', (e) => {
+            if (e.target.classList.contains('autocomplete-item')) {
+                document.getElementById('description').value = e.target.dataset.value;
+                document.getElementById('autocompleteDropdown').style.display = 'none';
+            }
+        });
+
+        // Click outside to close modals
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.style.display = 'none';
+                }
+            });
+        });
+
+        // Load saved data on startup
+        loadFromLocalStorage();
+
+        // Initialize - show login first if no data, otherwise skip to main app
+        if (charityPercentage === null) {
+            document.getElementById('loginModal').style.display = 'flex';
+        } else {
+            // User has existing data, skip login
+            updateBalance();
+            renderTransactions();
+            updateProfile();
+        }
+    </script>
+</body>
+</html>
